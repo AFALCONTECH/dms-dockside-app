@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMS Dockside Inspection App</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; background: #0f172a; color: #f8fafc; }
+  .app-container { display: flex; flex-direction: row; min-height: 100vh; }
+  
+  /* LEFT PANEL: TECH INPUT FORM (inspection.md) */
+  .input-panel { width: 45%; padding: 20px; background: #1e293b; overflow-y: auto; max-height: 100vh; border-right: 2px solid #334155; }
+  .input-panel h2 { color: #38bdf8; margin-top: 0; font-size: 18px; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: bold; margin-bottom: 4px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 10px; background: #0f172a; border: 1px solid #475569; border-radius: 4px; color: #fff; font-size: 13px; }
+  .form-group textarea { height: 60px; resize: vertical; }
+  .btn-generate { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; text-transform: uppercase; margin-top: 15px; }
+  .btn-generate:hover { background: #1d4ed8; }
+
+  /* RIGHT PANEL: REPORT PREVIEW (report.md / HTML Visual) */
+  .preview-panel { width: 55%; padding: 20px; background: #334155; overflow-y: auto; max-height: 100vh; }
+  .report-paper { background: #fff; color: #0f172a; padding: 20px; border-radius: 6px; max-width: 700px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  
+  .rep-header { background: #0f172a; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-align: center; border-radius: 4px; }
+  .rep-header h1 { margin: 0; font-size: 18px; }
+  .rep-badge { background: #d97706; color: #fff; padding: 4px 8px; font-size: 12px; font-weight: bold; border-radius: 3px; }
+  .rep-sec { background: #e2e8f0; font-weight: bold; font-size: 11px; padding: 6px 10px; text-transform: uppercase; margin-top: 15px; border-radius: 3px; }
+  .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .rep-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 4px; }
+  .rep-lbl { font-size: 9px; color: #64748b; font-weight: bold; text-transform: uppercase; }
+  .rep-val { font-size: 12px; font-weight: bold; color: #0f172a; }
+  .status-tag { padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: bold; display: inline-block; float: right; }
+  .status-GOOD { background: #dcfce7; color: #15803d; }
+  .status-FAIR { background: #fef3c7; color: #b45309; }
+  .status-POOR { background: #fee2e2; color: #b91c1c; }
+
+  @media print {
+    .input-panel { display: none; }
+    .preview-panel { width: 100%; padding: 0; background: #fff; }
+    .report-paper { box-shadow: none; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- DOCKSIDE TECH INPUT FORM -->
+  <div class="input-panel">
+    <h2>Step 2: Tech Field Entry (inspection.md)</h2>
+    
+    <div class="form-group"><label>Customer Name</label><input type="text" id="custName" value="John Doe"></div>
+    <div class="form-group"><label>Boat Make / Model</label><input type="text" id="boatModel" value="ElectraCraft 16CS"></div>
+    <div class="form-group"><label>HIN / Serial</label><input type="text" id="boatHIN" value="ECM16042D808"></div>
+    <div class="form-group"><label>Inspection Date</label><input type="text" id="inspDate" value="Aug 21, 2026"></div>
+    
+    <h2>Power & Charging Checks</h2>
+    <div class="form-group"><label>Battery Bank Setup</label><input type="text" id="batSetup" value="8x 6V Deep Cycle"></div>
+    <div class="form-group">
+      <label>Battery Status</label>
+      <select id="batStatus">
+        <option value="GOOD">GOOD</option>
+        <option value="FAIR" selected>FAIR</option>
+        <option value="POOR">POOR</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Electrolyte / Water Action</label><input type="text" id="batAction" value="Topped 4 cells with distilled water"></div>
+
+    <h2>Motor & Mechanical</h2>
+    <div class="form-group"><label>Motor Condition</label><input type="text" id="motorCond" value="Electric Motor / Operational"></div>
+    <div class="form-group">
+      <label>Mechanical Status</label>
+      <select id="motorStatus">
+        <option value="GOOD" selected>GOOD</option>
+        <option value="FAIR">FAIR</option>
+        <option value="POOR">POOR</option>
+      </select>
+    </div>
+
+    <h2>Priority Findings & Notes</h2>
+    <div class="form-group"><label>Custom Modifications / Concerns</label><textarea id="modNotes">Unfused aftermarket stereo amp wire tapped off battery post. Needs inline fuse.</textarea></div>
+
+    <button class="btn-generate" onclick="updateReport()">Update Digital Report</button>
+    <button class="btn-generate" style="background:#059669;" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <!-- FINAL CUSTOMER REPORT PREVIEW -->
+  <div class="preview-panel">
+    <div class="report-paper">
+      <div class="rep-header">
+        <div>
+          <h1>DMS BASELINE INSPECTION</h1>
+          <span style="font-size:11px; opacity:0.8;">Know What You Own. Know Its Condition.</span>
+        </div>
+      </div>
+
+      <div class="rep-sec">1. Boat Identity & Record</div>
+      <div class="rep-grid">
+        <div class="rep-box"><div class="rep-lbl">Customer</div><div class="rep-val" id="outCust">John Doe</div></div>
+        <div class="rep-box"><div class="rep-lbl">Boat Model</div><div class="rep-val" id="outBoat">ElectraCraft 16CS</div></div>
+        <div class="rep-box"><div class="rep-lbl">HIN / Serial</div><div class="rep-val" id="outHIN">ECM16042D808</div></div>
+        <div class="rep-box"><div class="rep-lbl">Date</div><div class="rep-val" id="outDate">Aug 21, 2026</div></div>
+      </div>
+
+      <div class="rep-sec">2. Power & Battery Systems</div>
+      <div class="rep-grid">
+        <div class="rep-box" style="grid-column: span 2;">
+          <span class="status-tag" id="outBatTag">FAIR</span>
+          <div class="rep-lbl">Battery Configuration</div>
+          <div class="rep-val" id="outBatSetup">8x 6V Deep Cycle</div>
+          <div style="font-size:11px; color:#475569; margin-top:4px;" id="outBatAction">Topped 4 cells with distilled water</div>
+        </div>
+      </div>
+
+      <div class="rep-sec">3. Motor & Drive System</div>
+      <div class="rep-grid">
+        <div class="rep-box" style="grid-column: span 2;">
+          <span class="status-tag" id="outMotorTag">GOOD</span>
+          <div class="rep-lbl">Motor Inspection</div>
+          <div class="rep-val" id="outMotor">Electric Motor / Operational</div>
+        </div>
+      </div>
+
+      <div class="rep-sec">4. Modifications & Priority Findings</div>
+      <div class="rep-box" style="margin-top:8px;">
+        <div class="rep-lbl">Inspector Notes</div>
+        <div class="rep-val" style="font-weight:normal; font-size:12px;" id="outNotes">Unfused aftermarket stereo amp wire tapped off battery post. Needs inline fuse.</div>
+      </div>
+
+      <div style="text-align:center; margin-top:20px; font-size:10px; color:#64748b; border-top:1px solid #cbd5e1; padding-top:8px;">
+        DMS Technical Services | Customer Copy
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateReport() {
+  document.getElementById('outCust').innerText = document.getElementById('custName').value;
+  document.getElementById('outBoat').innerText = document.getElementById('boatModel').value;
+  document.getElementById('outHIN').innerText = document.getElementById('boatHIN').value;
+  document.getElementById('outDate').innerText = document.getElementById('inspDate').value;
+  
+  document.getElementById('outBatSetup').innerText = document.getElementById('batSetup').value;
+  document.getElementById('outBatAction').innerText = document.getElementById('batAction').value;
+  
+  var batSt = document.getElementById('batStatus').value;
+  var batTag = document.getElementById('outBatTag');
+  batTag.innerText = batSt;
+  batTag.className = 'status-tag status-' + batSt;
+
+  document.getElementById('outMotor').innerText = document.getElementById('motorCond').value;
+  
+  var motSt = document.getElementById('motorStatus').value;
+  var motTag = document.getElementById('outMotorTag');
+  motTag.innerText = motSt;
+  motTag.className = 'status-tag status-' + motSt;
+
+  document.getElementById('outNotes').innerText = document.getElementById('modNotes').value;
+}
+</script>
+
+</body>
+</html>
