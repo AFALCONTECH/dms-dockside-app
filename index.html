@@ -9,7 +9,6 @@
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; background: #0f172a; color: #f8fafc; }
   .app-container { display: flex; flex-direction: row; min-height: 100vh; }
   
-  /* LEFT PANEL: TECH INPUT FORM (inspection.md) */
   .input-panel { width: 45%; padding: 20px; background: #1e293b; overflow-y: auto; max-height: 100vh; border-right: 2px solid #334155; }
   .input-panel h2 { color: #38bdf8; margin-top: 0; font-size: 18px; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 8px; }
   .form-group { margin-bottom: 12px; }
@@ -19,13 +18,11 @@
   .btn-generate { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; text-transform: uppercase; margin-top: 15px; }
   .btn-generate:hover { background: #1d4ed8; }
 
-  /* RIGHT PANEL: REPORT PREVIEW (report.md / HTML Visual) */
   .preview-panel { width: 55%; padding: 20px; background: #334155; overflow-y: auto; max-height: 100vh; }
   .report-paper { background: #fff; color: #0f172a; padding: 20px; border-radius: 6px; max-width: 700px; margin: 0 auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
   
-  .rep-header { background: #0f172a; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-align: center; border-radius: 4px; }
+  .rep-header { background: #0f172a; color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-radius: 4px; }
   .rep-header h1 { margin: 0; font-size: 18px; }
-  .rep-badge { background: #d97706; color: #fff; padding: 4px 8px; font-size: 12px; font-weight: bold; border-radius: 3px; }
   .rep-sec { background: #e2e8f0; font-weight: bold; font-size: 11px; padding: 6px 10px; text-transform: uppercase; margin-top: 15px; border-radius: 3px; }
   .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .rep-box { background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 4px; }
@@ -46,7 +43,6 @@
 <body>
 
 <div class="app-container">
-  <!-- DOCKSIDE TECH INPUT FORM -->
   <div class="input-panel">
     <h2>Step 2: Tech Field Entry (inspection.md)</h2>
     
@@ -85,7 +81,6 @@
     <button class="btn-generate" style="background:#059669;" onclick="window.print()">Print / Save PDF</button>
   </div>
 
-  <!-- FINAL CUSTOMER REPORT PREVIEW -->
   <div class="preview-panel">
     <div class="report-paper">
       <div class="rep-header">
